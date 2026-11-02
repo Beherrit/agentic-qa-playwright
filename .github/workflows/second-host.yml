@@ -1,12 +1,11 @@
 name: Second host
 
 # The pipeline end to end against an app that is not the demo shop: OWASP Juice Shop, an Angular single-page app
-# over a REST API, started as a container on the runner. Weekly, because it runs every agent and costs real money;
-# the dry form (no agents) runs on pull requests that touch the engine. See agents/test/second-host.sh.
+# over a REST API, started as a container on the runner. On demand only, because it runs every agent and costs real
+# money; the weekly schedule is off for now to save Claude usage. The dry form (no agents) runs on pull requests that
+# touch the engine. See agents/test/second-host.sh.
 
 on:
-  schedule:
-    - cron: '0 7 * * 1'
   workflow_dispatch:
     inputs:
       model:

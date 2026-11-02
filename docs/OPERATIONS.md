@@ -292,16 +292,17 @@ credentials to none of the agent steps, as the GitHub workflows do.
 
 ## Proving it still works everywhere
 
-Two workflows run on a schedule and on pull requests that touch the engine, so the portability claim is checked by a
-machine rather than by whoever happens to be installing it next:
+Two workflows run on pull requests that touch the engine, one of them weekly as well, so the portability claim is
+checked by a machine rather than by whoever happens to be installing it next:
 
 - **Compatibility** (`compat.yml`, Sundays): the unit tests, typecheck and lint on Linux, Windows and macOS with each
   supported Node, and the packed-install test (init, doctor, a suite, the checks, the MCP server) on the oldest
   Playwright the package supports and on the newest. `PLAYWRIGHT_VERSION` picks the host's version when running
   `agents/test/install.sh` by hand.
-- **Second host** (`second-host.yml`, Mondays): the whole pipeline, every agent included, against OWASP Juice Shop in
+- **Second host** (`second-host.yml`, on demand): the whole pipeline, every agent included, against OWASP Juice Shop in
   a container: an Angular single-page app over a REST API, nothing like the demo shop. It costs real money, so the
-  weekly run uses the `POC` environment and a budget cap; a pull request runs the dry form, which stops after init,
+  full run is started by hand (its weekly schedule is off for now to save Claude usage), uses the `POC` environment
+  and has a budget cap; a pull request runs the dry form, which stops after init,
   doctor and a smoke test. The run folder is kept as an artifact for two weeks. `agents/test/second-host.sh` runs
   either form on a laptop with Docker.
 

@@ -32,7 +32,7 @@ flowchart TB
     T2b -->|qa-run| T3
     T3 --> T4["4 Report on the ticket<br>TRACKER"]
   end
-  subgraph RE["Regression: regression.yml (push, pull request, nightly)"]
+  subgraph RE["Regression: regression.yml (push, pull request, on demand)"]
     R0["Test<br>no secrets"] -->|test-results| R1["Triage failures<br>POC"]
     R1 -->|triage| R2["File bugs<br>issues: write"]
     R1 -->|triage| R3["Heal test defects<br>POC"]

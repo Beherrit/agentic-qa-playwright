@@ -9,8 +9,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: '0 6 * * *'
+  # No schedule for now: the nightly run was switched off to save Claude usage. Start it by hand when it is wanted.
   workflow_dispatch:
     inputs:
       persona:

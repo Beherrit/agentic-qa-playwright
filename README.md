@@ -274,7 +274,8 @@ Arithmetic over facts, so a plan cannot talk its way to a pass.
 
 ### Regression, triage and self-healing
 
-**Regression** runs the unit tests and the suite on push, on pull requests, nightly and on demand. When the suite
+**Regression** runs the unit tests and the suite on push, on pull requests and on demand (the nightly schedule is
+off for now to save Claude usage). When the suite
 fails, a triage agent reads the error context and screenshots Playwright saved and gives each failure one verdict:
 product bug, test defect, flaky or environment, with its confidence, the evidence and a next step. Product bugs are
 grouped by root cause and filed as issues. Each bug carries a fingerprint per test it breaks, taken from the failures
