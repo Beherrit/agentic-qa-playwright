@@ -1,0 +1,117 @@
+spec:
+  inputs:
+    project:
+      default: "0"
+    mr:
+      default: "0"
+    revision:
+      default: ""
+---
+workflow:
+  name: "QA $[[ inputs.project ]] !$[[ inputs.mr ]] $[[ inputs.revision ]]"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+
+variables:
+  UPSTREAM_ID: "$[[ inputs.project ]]"
+  UPSTREAM_MR: "$[[ inputs.mr ]]"
+  UPSTREAM_SHA: "$[[ inputs.revision ]]"
+
+stages: [check, collect, suggest, execute, publish, report]
+
+default:
+  image: node:26-bookworm
+  before_script:
+    - npm ci --ignore-scripts --no-audit --no-fund
+
+self-test:
+  stage: check
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    - npm run check
+
+.agent:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "pipeline"'
+
+collect:
+  extends: .agent
+  stage: collect
+  environment: { name: qa-read, action: access }
+  script:
+    - node src/pipeline.ts collect
+  artifacts:
+    access: maintainer
+    expire_in: 3 hours
+    paths: [.qa/input.json, .qa/source.tar]
+
+suggest:
+  extends: .agent
+  stage: suggest
+  environment: { name: qa-ai, action: access }
+  needs: [collect]
+  script:
+    - node src/pipeline.ts suggest
+  artifacts:
+    when: always
+    access: maintainer
+    expire_in: 3 hours
+    paths: [.qa/review.json, .qa/proposal.json]
+
+execute:
+  extends: .agent
+  stage: execute
+  needs: [collect, suggest]
+  timeout: 45m
+  variables:
+    PLAYWRIGHT_BROWSERS_PATH: /opt/qa-browsers
+  script:
+    - chmod 700 "$CI_PROJECT_DIR"
+    - |
+      if node -e 'process.exit(require("./.qa/input.json").survey?.detected.selected === "playwright" && require("./.qa/proposal.json")?.tests.cases.some(t => t.page) ? 0 : 1)'; then
+        npm exec --yes --package=playwright@1.65.2 -- playwright install --with-deps --only-shell chromium
+      fi
+    - node src/pipeline.ts execute
+  artifacts:
+    when: always
+    access: maintainer
+    expire_in: 3 hours
+    paths: [.qa/results.json]
+
+publish:
+  extends: .agent
+  stage: publish
+  needs: [collect, suggest, execute]
+  resource_group: qa-$UPSTREAM_ID
+  environment: { name: qa-write, action: access }
+  script:
+    - node src/pipeline.ts publish
+
+readiness:
+  stage: report
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "pipeline"'
+      when: always
+  dependencies: [collect, suggest, execute]
+  script:
+    - node src/report.ts
+  artifacts:
+    access: developer
+    expire_in: 7 days
+    paths: [.qa/readiness.html, .qa/readiness.json]
+
+portfolio:
+  stage: report
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  environment: { name: qa-portfolio, action: access }
+  script:
+    - node src/portfolio.ts
+  artifacts:
+    when: always
+    access: developer
+    expire_in: 1 day
+    paths: [.qa/portfolio.html]

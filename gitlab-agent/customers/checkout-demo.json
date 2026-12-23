@@ -1,0 +1,17 @@
+{
+  "personas": [
+    { "id": "shopper", "name": "Shopper at checkout", "goal": "Know the delivery cost before placing an order." }
+  ],
+  "journeys": [
+    {
+      "id": "delivery-threshold",
+      "persona": "shopper",
+      "priority": "critical",
+      "paths": ["src/checkout.jsx"],
+      "given": "The order subtotal is $49.",
+      "when": "The shopper increases the subtotal to exactly $50.",
+      "then": "Checkout shows a $0 delivery fee.",
+      "reference": "React/Vite checkout demo"
+    }
+  ]
+}

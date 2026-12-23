@@ -1,0 +1,46 @@
+{
+  "personas": [
+    {
+      "id": "first-use",
+      "name": "Member using the tool for the first time",
+      "goal": "Complete a request and know that it reached the team."
+    },
+    {
+      "id": "returning",
+      "name": "Returning member",
+      "goal": "Finish a saved request without starting over or submitting it twice."
+    }
+  ],
+  "journeys": [
+    {
+      "id": "request-confirmation",
+      "persona": "first-use",
+      "priority": "critical",
+      "paths": ["src/tools/requests", "src/api/requests.ts"],
+      "given": "A signed-in member has completed all required fields.",
+      "when": "They submit the request and open their request history.",
+      "then": "One submitted request appears with the same reference number as the confirmation.",
+      "reference": "Illustrative workflow, confirm with Product"
+    },
+    {
+      "id": "resume-draft",
+      "persona": "returning",
+      "priority": "standard",
+      "paths": ["src/tools/requests", "src/api/drafts.ts"],
+      "given": "A signed-in member saved an incomplete draft and left the tool.",
+      "when": "They return to the tool and resume the draft.",
+      "then": "The saved values and current step are restored for that member.",
+      "reference": "Illustrative workflow, confirm with Product"
+    },
+    {
+      "id": "retry-submission",
+      "persona": "returning",
+      "priority": "critical",
+      "paths": ["src/tools/requests", "src/api/requests.ts"],
+      "given": "The server saved a member's request but the confirmation response was interrupted.",
+      "when": "The signed-in member retries the same submission.",
+      "then": "The tool shows the original reference and the member's history contains one request.",
+      "reference": "Illustrative workflow, confirm with Product"
+    }
+  ]
+}

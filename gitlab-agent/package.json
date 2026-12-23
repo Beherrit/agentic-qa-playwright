@@ -1,0 +1,23 @@
+{
+  "name": "gitlab-qa-agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "inspect": "node src/inspect.ts",
+    "demo": "node test/demo.ts && node test/queue-demo.ts",
+    "test": "node --test test/*.test.ts",
+    "check": "tsc --noEmit && npm test"
+  },
+  "dependencies": {
+    "@openai/codex": "0.179.0",
+    "saxes": "^6.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "~6.0"
+  }
+}
