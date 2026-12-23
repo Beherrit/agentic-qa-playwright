@@ -1,0 +1,30 @@
+# Copy this job into the consuming project's root .gitlab-ci.yml.
+# Replace the project path and use the protected default branch of the agent.
+qa-companion:
+  stage: .pre
+  inherit:
+    variables: false
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_PROJECT_ID && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME !~ /^qa-agent\// && $CI_MERGE_REQUEST_SOURCE_BRANCH_SHA'
+      variables:
+        QA_REVISION: "$CI_MERGE_REQUEST_SOURCE_BRANCH_SHA"
+        QA_IID: "$CI_MERGE_REQUEST_IID"
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_PROJECT_ID && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME !~ /^qa-agent\//'
+      variables:
+        QA_REVISION: "$CI_COMMIT_SHA"
+        QA_IID: "$CI_MERGE_REQUEST_IID"
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      variables:
+        QA_REVISION: "$CI_COMMIT_SHA"
+        QA_IID: "0"
+  allow_failure: true
+  trigger:
+    project: your-group/gitlab-agent
+    branch: main
+    inputs:
+      project: "$CI_PROJECT_ID"
+      mr: "$QA_IID"
+      revision: "$QA_REVISION"
+    forward:
+      yaml_variables: false
+      pipeline_variables: false

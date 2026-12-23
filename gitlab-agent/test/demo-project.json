@@ -1,0 +1,83 @@
+{
+  "target": "main",
+  "mode": "analysis",
+  "roots": [
+    "src"
+  ],
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "pages": "tests/pages",
+  "suites": {
+    "unit": {
+      "dir": "tests/unit",
+      "suffix": ".test.js",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=junit",
+        "--test-reporter-destination={report}",
+        "{file}"
+      ]
+    },
+    "api": {
+      "dir": "tests/api",
+      "suffix": ".spec.js",
+      "command": [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "{file}",
+        "--retries=0",
+        "--reporter=junit"
+      ]
+    }
+  },
+  "browsers": {
+    "playwright": {
+      "dir": "tests/e2e",
+      "suffix": ".spec.js",
+      "command": [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "{file}",
+        "--retries=0",
+        "--reporter=junit"
+      ]
+    },
+    "cypress": {
+      "dir": "cypress/e2e",
+      "suffix": ".cy.js",
+      "command": [
+        "node",
+        "node_modules/cypress/bin/cypress",
+        "run",
+        "--spec",
+        "{file}",
+        "--config",
+        "retries=0",
+        "--reporter",
+        "junit",
+        "--reporter-options",
+        "mochaFile={report}"
+      ]
+    },
+    "selenium": {
+      "dir": "tests/e2e",
+      "suffix": ".test.js",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=junit",
+        "--test-reporter-destination={report}",
+        "{file}"
+      ]
+    }
+  }
+}
